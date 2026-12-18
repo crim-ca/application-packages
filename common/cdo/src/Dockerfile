@@ -1,2 +1,4 @@
 FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends cdo && rm -rf /var/lib/apt/lists/*
+COPY common/cdo/src/apt-packages.txt /tmp/apt-packages.txt
+RUN apt-get update && xargs -a /tmp/apt-packages.txt apt-get install -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*

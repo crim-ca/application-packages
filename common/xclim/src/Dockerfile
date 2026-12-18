@@ -1,2 +1,3 @@
 FROM python:3.12-slim
-RUN pip install --no-cache-dir xclim==0.62.0 pooch netCDF4 click
+COPY pyproject.toml /opt/app-packages/pyproject.toml
+RUN pip install --no-cache-dir "/opt/app-packages[xclim]"

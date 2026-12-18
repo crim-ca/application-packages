@@ -10,10 +10,29 @@ jobs:
       fail-fast: false
       matrix:
         module: [nco, supermorecado, s2mosaic, rasterio, pdal, gdal, whitebox, cdo, xclim]
+    env:
+      SRC: common/${{ matrix.module }}/src
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install cwltool pytest pyyaml requests
+      - name: Install shared test and module dependencies
+        run: python -m pip install ".[test,${{ matrix.module }}]"
+      - name: Build module image
+        run: |
+          if [ -f $SRC/Dockerfile ]; then
+            tag=$(grep -rhoE "ghcr.io/crim-ca/app-pkg-${{ matrix.module }}:[A-Za-z0-9._-]+" $SRC --include=*.cwl | head -1)
+            docker build -t "$tag" -f "$SRC/Dockerfile" .
+          fi
+          if [ "${{ matrix.module }}" = nco ]; then
+            docker build -t ghcr.io/crim-ca/app-pkg-cdo:2.1 -f common/cdo/src/Dockerfile .
+          fi
+      - name: Provide containerized CLIs
+        run: |
+          case "${{ matrix.module }}" in
+            gdal) scripts/docker-cli.sh gdal gdal ;;
+            pdal) scripts/docker-cli.sh pdal pdal ;;
+          esac
+          echo "$HOME/bin" >> $GITHUB_PATH
       - run: python -m pytest -q common/${{ matrix.module }}/tests

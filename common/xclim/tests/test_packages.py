@@ -18,7 +18,7 @@ def test_cwl_aligned_with_cli():
         out = subprocess.run(["docker", "run", "--rm", IMG, "xclim", name, "--help"], capture_output=True, text=True).stdout
         for i in doc["inputs"].values():
             prefix = i["inputBinding"].get("prefix")
-            if prefix not in ("-i", "-o"):
+            if prefix and prefix not in ("-i", "-o"):
                 assert prefix in out, (cwl, prefix)
 
 

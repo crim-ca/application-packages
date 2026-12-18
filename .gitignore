@@ -3,6 +3,7 @@
 *.log
 **/__pycache__/
 *.py[cod]
+*.egg-info/
 
 
 # Building Blocks build output

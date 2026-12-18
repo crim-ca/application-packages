@@ -1,0 +1,9 @@
+# Images only need dependency metadata and explicitly copied module files.
+**
+!pyproject.toml
+!common/
+!common/*/
+!common/*/src/
+!common/*/src/Dockerfile
+!common/*/src/apt-packages.txt
+!common/s2mosaic/src/run_mosaic.py
