@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "app-pkg-dependencies"
+version = "0.1.0"
+description = "Shared development and runtime dependencies for the application package collection"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["cwltool", "pytest", "pyyaml", "requests"]
+# These tools run in prebuilt images or use system packages rather than Python packages.
+cdo = []
+gdal = []
+nco = []
+pdal = []
+whitebox = []
+rasterio = ["rasterio==1.4.3", "affine<3"]
+s2mosaic = ["s2mosaic", "affine<3"]
+supermorecado = ["supermorecado", "cligj", "affine<3"]
+xclim = ["xclim==0.62.0", "pooch", "netCDF4", "click"]
+
+[tool.setuptools]
+packages = []
