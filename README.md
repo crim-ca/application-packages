@@ -38,6 +38,23 @@ Use the corresponding Dockerfile and CWL image tag for other modules. Dockerfile
 metadata and the module files they need, not the entire repository. Update dependencies in `pyproject.toml`, not
 in the workflow or Dockerfile.
 
+## Deployable process metadata
+
+Run `python scripts/make_deploy.py common/gdal/src/raster/convert/gdal.raster.convert.cwl` to generate a deployment
+payload. The process description combines the module block tags and per-tool references with the CWL inputs,
+outputs and media types. Process, input and output metadata use the Part 5 profile relation
+`https://www.opengis.net/def/profile` with a role and a profile URI. Generic-profile parameter links are added only
+for explicitly verified bindings. Other candidate generic profiles and openEO references are related links, not
+claims of conformance.
+
+The existing tool mappings include provisional process-type identifiers and a climate concept not present in the
+generic profiles register. Their names are retained as discovery keywords rather than invented Part 5 profiles.
+Existing process-type metadata links remain for compatibility, but are not Part 5 profile links.
+I/O data types are added when supported by a registered type, an unambiguous CWL scalar or file format, or an
+explicit profile binding. The registered generic vocabulary currently has no multidimensional climate data type,
+so those file inputs and outputs are not assigned an invented one. Do not infer multidimensional data types or
+parameter bindings from a filename alone. Some referenced profile URIs are provisional and may not yet resolve.
+
 ## Building Blocks register and viewer
 
 `scripts/make_bblocks.py` generates one Building Block per module (`common/<module>/bblocks/<module>/`) and the

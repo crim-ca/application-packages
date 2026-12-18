@@ -5,6 +5,8 @@ import sys
 
 import yaml
 
+from process_profiles import io_metadata, metadata_for_process
+
 ROOT = pathlib.Path(__file__).parent.parent
 PROFILES = ["http://www.opengis.net/def/profile/OGC/0/application-package"]
 
@@ -71,6 +73,11 @@ def expand(types: list) -> list:
 
 def build(cwl_path: pathlib.Path) -> dict:
     cwl = yaml.safe_load(cwl_path.read_text())
+    profiles, keywords = metadata_for_process(cwl)
+    io_profiles = {
+        scope: {key: io_metadata(cwl["id"], scope, key, spec) for key, spec in cwl[scope].items()}
+        for scope in ("inputs", "outputs")
+    }
     config = yaml.safe_load((ROOT / "config.yaml").read_text())  # noqa: F841
     for key in ("s:author", "s:contributor"):
         for item in cwl.get(key, []):
@@ -86,6 +93,8 @@ def build(cwl_path: pathlib.Path) -> dict:
             types = [f.replace("iana:", "") for f in ([fmts] if isinstance(fmts, str) else fmts)]
             types += [t for t in kind_types(cwl["id"]) if t not in types and cwl["id"].startswith(("gdal.", "rasterio"))]
             inputs[key] = {"formats": [{"mediaType": t} for t in expand(types)]}
+        if io_profiles["inputs"][key]:
+            inputs.setdefault(key, {})["metadata"] = io_profiles["inputs"][key]
     if cwl["id"] in EXPR_FORMATS:
         param, mapping = EXPR_FORMATS[cwl["id"]]
         table = json.dumps({k: "iana:" + v for k, v in mapping.items()})
@@ -102,12 +111,15 @@ def build(cwl_path: pathlib.Path) -> dict:
             types = kind_types(cwl["id"])
         if types:
             outputs[key] = {"formats": [{"mediaType": t} for t in expand(types)]}
+        if io_profiles["outputs"][key]:
+            outputs.setdefault(key, {})["metadata"] = io_profiles["outputs"][key]
     return {
         "processDescription": {"process": {
             "id": cwl["id"].replace(".", "-"),  # Weaver slug IDs reject dots
             "title": cwl.get("label"), "version": "1.0.0",
             "metadata": [{"rel": "profile", "href": p} for p in dict.fromkeys(cwl.get("s:additionalType", PROFILES))]
-            + [{"rel": "source", "href": cwl.get("s:isBasedOn", "")}],
+            + profiles + [{"rel": "source", "href": cwl.get("s:isBasedOn", "")}],
+            "keywords": keywords,
             "inputs": inputs,
             "outputs": outputs,
         }},
