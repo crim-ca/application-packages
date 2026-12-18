@@ -76,15 +76,6 @@ inputs:
     - int
     inputBinding:
       prefix: --precision
-  sequence:
-    label: sequence
-    doc: Write a LF-delimited sequence of texts containing individual objects or write a single JSON text containing
-      a feature collection object (the default).
-    type:
-    - 'null'
-    - boolean
-    inputBinding:
-      prefix: --sequence
   use_rs:
     label: use_rs
     doc: Use RS (0x1E) as a prefix for individual texts in a sequence as per http://tools.ietf.org/html/draft-ietf-json-text-sequence-13

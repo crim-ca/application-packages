@@ -13,5 +13,6 @@ on:
 jobs:
   pr-check:
     name: Validate PR
-    uses: opengeospatial/bblocks-postprocess/.github/workflows/pr-check.yml@master    with:
+    uses: opengeospatial/bblocks-postprocess/.github/workflows/pr-check.yml@master
+    with:
       items_dir: common

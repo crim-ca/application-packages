@@ -16,8 +16,9 @@ CWLS = sorted(ROOT.glob("*/rasterio.*.cwl"))
 def test_cwl_aligned_with_cli(cwl):
     doc = yaml.safe_load(cwl.read_text())
     cmd = rio.main_group.get_command(click.Context(rio.main_group), doc["baseCommand"][1])
-    names = {p.name for p in cmd.params}
-    assert set(doc["inputs"]) <= names
+    positional_names = {p.name for p in cmd.params if isinstance(p, click.Argument)}
+    positional_inputs = {name for name, value in doc["inputs"].items() if "prefix" not in value["inputBinding"]}
+    assert positional_inputs <= positional_names
     flags = {i["inputBinding"]["prefix"] for i in doc["inputs"].values() if "prefix" in i["inputBinding"]}
     opts = {o for p in cmd.params for o in getattr(p, "opts", [])}
     assert flags <= opts

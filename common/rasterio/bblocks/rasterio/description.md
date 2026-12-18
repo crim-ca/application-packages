@@ -293,7 +293,6 @@ Print GeoJSON representations of a dataset's control points.
 | `geojson_type_collection` | `null \| boolean` | Output as GeoJSON feature collection(s) | - |
 | `projection` | `null \| boolean` | Output in dataset's own, projected coordinates. | - |
 | `precision` | `null \| int` | Decimal precision of coordinates. | - |
-| `sequence` | `null \| boolean` | Write a LF-delimited sequence of texts containing individual objects or write a single JSON text containing a feature collection object (the default). | - |
 | `use_rs` | `null \| boolean` | Use RS (0x1E) as a prefix for individual texts in a sequence as per http://tools.ietf.org/html/draft-ietf-json-text-sequence-13 (default is False). | - |
 | `indent` | `null \| int` | Indentation level for JSON output | - |
 | `compact` | `null \| boolean` | Use compact separators (',', ':'). | - |
